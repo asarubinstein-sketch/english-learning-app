@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the family's private code opens anything. This is the code's SHA-256, so publishing it is safe.
+    match /families/{code}/{col}/{id} {
+      function ok() {
+        return hashing.sha256(code).toHexString().lower() == '6564aaea020679629539f9f09666723cca4b05c893432a046f0243dd18c4c993'
+          && col in ['learner', 'teacher'] && id.size() <= 40;
+      }
+      allow get: if ok();
+      allow create, update: if ok()
+        && request.resource.data.keys().hasOnly(['v', 'at'])
+        && request.resource.data.v is string && request.resource.data.v.size() <= 300000
+        && request.resource.data.at is number;
+    }
+  }
+}
