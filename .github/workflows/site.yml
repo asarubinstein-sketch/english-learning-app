@@ -14,12 +14,19 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.try1.outputs.page_url || steps.try2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deploy
+      # GitHub sometimes needs a moment before the upload is visible, so wait and try again if the first deploy misses it.
+      - id: try1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.try1.outcome == 'failure'
+        run: sleep 30
+      - id: try2
+        if: steps.try1.outcome == 'failure'
         uses: actions/deploy-pages@v4
