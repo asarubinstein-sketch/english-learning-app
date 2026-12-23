@@ -176,11 +176,16 @@ input{font:16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--pan
 .thead h1{font:700 clamp(30px,7vw,44px)/1.08 Fredoka,Rubik,sans-serif;margin:16px 0 8px}
 .thead p{margin:0;opacity:.9}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.figs[hidden]{display:none}
 .fig{background:rgba(255,255,255,.13);border-radius:18px;padding:12px}
 .fig b{display:block;font:700 34px/1.1 Fredoka,sans-serif}
 .fig span{font-size:14px;opacity:.9}
 .fig.k b{color:var(--sun)}
 @media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tnav{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.tnav div{max-width:980px;margin:0 auto;padding:0 8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tnav button{min-height:52px;padding:0 4px;font:500 16px Rubik,sans-serif;color:var(--soft);border-bottom:3px solid transparent}
+.tnav button[aria-current=page]{color:var(--ink);font-weight:700;border-color:var(--sun)}
 .tbody{max-width:980px;margin:0 auto;padding:8px 16px 60px}
 section{padding:22px 0;border-bottom:1px solid var(--line)}
 section h2{font:600 21px/1.25 Rubik,sans-serif;margin:0 0 4px}
@@ -326,14 +331,28 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
     <p id="tSub"></p>
     <div class="figs" id="figs"></div>
   </div></div>
+  <nav class="tnav" id="tNav" aria-label="Parents menu"><div><button data-act="tab" data-t="progress" aria-current="page">Progress</button><button data-act="tab" data-t="words" aria-current="false">Words</button><button data-act="tab" data-t="settings" aria-current="false">Settings</button><button data-act="tab" data-t="family" aria-current="false">Family</button></div></nav>
   <div class="tbody">
+    <div id="tp-progress">
+    <section><h2>Needs more help</h2><p class="note">Words missed at least twice in a row, or answered wrong as often as right.</p><div id="tHelp"></div></section>
+    <section><h2>Practice over the last 14 days</h2><p class="note">Cards answered each day, green for "I knew it", red for "not yet".</p><div class="days" id="tDays"></div></section>
     <section><h2>Getting ready for the English test</h2><p class="note" id="testNote"></p><div id="tLet"></div></section>
     <section><h2>Sentences</h2><p class="note" id="sNote"></p><div id="tSent"></div></section>
-    <section><h2>Needs more help</h2><p class="note">Words missed at least twice in a row, or answered wrong as often as right.</p><div id="tHelp"></div></section>
+    </div>
+    <div id="tp-words" hidden>
     <section><h2>By category</h2><p class="note">Switch a category off to leave it out of the rounds.</p>
       <div class="legend"><span style="--c:var(--good)">Knows</span><span style="--c:#7aa7f5">Learning</span><span style="--c:var(--bad)">Needs help</span><span style="--c:var(--line)">Not started</span></div>
       <div class="cats" id="tCats"></div></section>
-    <section><h2>Practice over the last 14 days</h2><p class="note">Cards answered each day, green for "I knew it", red for "not yet".</p><div class="days" id="tDays"></div></section>
+    <section><h2>All words</h2>
+      <div class="filters" id="tFilt"></div>
+      <div id="tWords"></div></section>
+    <section><h2>Add or replace words</h2>
+      <p class="note">One word per line: English, Hebrew, then optionally a picture (an emoji) and a category. Example: <span class="en">sun, שמש, ☀️, nature</span></p>
+      <textarea id="wIn" dir="auto" placeholder="sun, שמש, ☀️, unit3"></textarea>
+      <div class="rowb"><button class="btn" data-act="addW">Add these words</button><button class="btn sec" data-act="repW">Replace all words with these</button><button class="btn sec" data-act="starter">Go back to the Jet word lists</button><span class="msg" id="wMsg"></span></div>
+    </section>
+    </div>
+    <div id="tp-settings" hidden>
     <section><h2>How rounds work</h2>
       <div class="grid2">
         <label class="f">Cards per round<select id="sSize"><option value="5">5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
@@ -345,13 +364,11 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
       <p class="note" style="margin-top:12px">Missed cards come back once at the end of the same round.</p>
       <div class="rowb"><button class="btn sec" data-act="testVoice">Test the voice</button><span class="msg" id="voiceMsg"></span></div>
     </section>
-    <section><h2>All words</h2>
-      <div class="filters" id="tFilt"></div>
-      <div id="tWords"></div></section>
-    <section><h2>Add or replace words</h2>
-      <p class="note">One word per line: English, Hebrew, then optionally a picture (an emoji) and a category. Example: <span class="en">sun, שמש, ☀️, nature</span></p>
-      <textarea id="wIn" dir="auto" placeholder="sun, שמש, ☀️, unit3"></textarea>
-      <div class="rowb"><button class="btn" data-act="addW">Add these words</button><button class="btn sec" data-act="repW">Replace all words with these</button><button class="btn sec" data-act="starter">Go back to the Jet word lists</button><span class="msg" id="wMsg"></span></div>
+    </div>
+    <div id="tp-family" hidden>
+    <section><h2>Kids</h2><p class="note">Each child picks their name when the app opens, and gets their own progress. Word lists and settings are shared.</p>
+      <div id="kidList"></div>
+      <div class="rowb"><input id="kidIn" dir="auto" placeholder="Name" maxlength="30"><button class="btn" data-act="addKid">Add</button></div>
     </section>
     <section><h2>Use it on more than one device</h2>
       <p class="note" id="syncNote"></p>
@@ -361,14 +378,11 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
       <textarea id="codeIn" placeholder="Paste a backup code here" style="margin-top:10px;min-height:90px"></textarea>
       <div class="rowb"><button class="btn sec" data-act="useCode">Add this progress</button></div>
     </section>
-    <section><h2>Kids</h2><p class="note">Each child picks their name when the app opens, and gets their own progress. Word lists and settings are shared.</p>
-      <div id="kidList"></div>
-      <div class="rowb"><input id="kidIn" dir="auto" placeholder="Name" maxlength="30"><button class="btn" data-act="addKid">Add</button></div>
-    </section>
     <section><h2>Start over</h2><p class="note">Clears what the child shown at the top has learned so far, on every phone that syncs. Words and settings stay.</p>
       <button class="btn red" data-act="reset1">Reset progress…</button>
       <div class="confirm" id="resetBox" hidden>Clear all of this child's progress? This can't be undone. <div class="rowb"><button class="btn red" data-act="reset2">Yes, clear it</button><button class="btn sec" data-act="reset0">Keep it</button></div></div>
     </section>
+    </div>
   </div>
 </div>
 
@@ -992,11 +1006,13 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{clearTimeout(tm);b.classList.remove('hold')});
  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTeacher()}});
  b.addEventListener('contextmenu',e=>e.preventDefault());}
-function openTeacher(){if(location.hash!=='#teacher')location.hash='teacher';else route()}
+function openTeacher(){tab('progress');scrollTo(0,0);if(location.hash!=='#teacher')location.hash='teacher';else route()}
 function route(){const t=location.hash==='#teacher';setTimeout(()=>{checkKid();if(!t&&view==='home'){stars();chips()}},0);$('kid').hidden=t;$('teacher').hidden=!t;document.documentElement.dir=t?'ltr':'rtl';if(t)renderT();else{stars();chips()}document.body.style.background=t?'var(--page)':'var(--sky)'}
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#join='))location.reload();else route()});
 
 /* dashboard */
+function tab(t){for(const b of $('tNav').querySelectorAll('button')){const on=b.dataset.t===t;b.setAttribute('aria-current',on?'page':'false');$('tp-'+b.dataset.t).hidden=!on}
+  $('figs').hidden=t!=='progress';const y=$('teacher').querySelector('.thead').offsetHeight;if(scrollY>y)scrollTo(0,y)}
 let filt='all',resetOpen=false;
 function renderT(){
   const ws=words(),act=active();
@@ -1165,6 +1181,7 @@ document.addEventListener('click',e=>{
   else if(a==='lsay'){const Q=LG&&LG.q[LG.i];if(Q&&Q.w)say((words().find(x=>x.id===Q.w)||{en:Q.w}).en)}
   else if(a==='testVoice'){$('voiceMsg').textContent='Playing…';say('Hello! Let\'s learn English.',(ok,how)=>{$('voiceMsg').textContent=ok?`Worked, using the ${how}.`:`No sound: ${how}. Check that the phone isn't on silent.`})}
   else if(a==='rev'){R.shown[b.dataset.k]=!R.shown[b.dataset.k];drawCard();if(b.dataset.k==='en'&&R.shown.en&&S.set.auto){const w=current();if(w)sayAuto(w.en)}}
+  else if(a==='tab')tab(b.dataset.t);
   else if(a==='toKid'){location.hash=''}
   else if(a==='togCat'){const c=b.dataset.c;S.set.offCat={...S.set.offCat};S.set.offCat[c]?delete S.set.offCat[c]:S.set.offCat[c]=true;setChange()}
   else if(a==='togW'){const id=b.dataset.id;S.set.off={...S.set.off};S.set.off[id]?delete S.set.off[id]:S.set.off[id]=true;setChange()}
