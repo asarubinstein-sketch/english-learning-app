@@ -125,6 +125,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .who{background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:8px 14px;font:600 17px Rubik;min-height:44px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .whoG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .whoG .big{font-size:24px}
+.newkid{display:grid;gap:12px;margin-top:8px}.newkid[hidden]{display:none}.newkid input{font:500 20px Rubik,sans-serif;width:100%;min-height:56px;padding:10px 16px;border:0;border-radius:16px;background:var(--card);color:var(--ink);text-align:center}
 .kidsel{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .kidsel button{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:500}
 .kidsel button[aria-pressed=true]{background:var(--sun);color:#14213d}
@@ -242,6 +243,8 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
   <div id="vWho" class="home" hidden>
     <p class="hello">?מה השם שלך</p>
     <div class="whoG" id="whoG"></div>
+    <button class="ghost" id="newKidB" data-act="newKid">+ הוספת שם חדש</button>
+    <form class="newkid" id="newKidF" hidden><input id="newKidIn" dir="auto" maxlength="30" placeholder="השם החדש" aria-label="השם החדש" autocomplete="off"><button class="big">הוספה</button><button type="button" class="ghost" data-act="newKidX">ביטול</button></form>
   </div>
 
   <div id="vHome" class="home">
@@ -1073,8 +1076,16 @@ function checkKid(){
   whoBtn();
 }
 function whoBtn(){const b=$('whoBtn');const n=kidName(S.kid);b.hidden=!n||location.hash==='#teacher';b.textContent=n}
-function showWho(){$('whoG').innerHTML=kids().map(k=>`<button class="big alt" data-act="pickKid" data-id="${esc(k.id)}">${esc(k.name)}</button>`).join('');show('who')}
-function refresh(){saveLocal();if(view==='home'){stars();chips()}if(location.hash==='#teacher')renderT()}
+function addKid(v){const nm=v.trim().slice(0,30);if(!nm||kids().some(k=>k.name===nm))return false;
+  const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.set.kids=[...kids(),{id,name:nm}];
+  if(kids().length===1&&S.kid==='main'){saveLocal();KD[id]=clone(KD.main)}
+  setChange();if(kids().length===1)setKid(id);return true}
+function newKidForm(on){$('newKidF').hidden=!on;$('newKidB').hidden=on;$('newKidIn').value='';if(on)$('newKidIn').focus()}
+$('newKidF').addEventListener('submit',e=>{e.preventDefault();const v=$('newKidIn').value;if(!v.trim())return;
+  if(addKid(v)){newKidForm(false);drawWho();toast('השם נוסף')}else toast('השם הזה כבר ברשימה')});
+function drawWho(){$('whoG').innerHTML=kids().map(k=>`<button class="big alt" data-act="pickKid" data-id="${esc(k.id)}">${esc(k.name)}</button>`).join('')}
+function showWho(){newKidForm(false);drawWho();show('who')}
+function refresh(){saveLocal();if(view==='home'){stars();chips()}if(view==='who')drawWho();if(location.hash==='#teacher')renderT()}
 let unsubP=null;
 function subP(){
   if(!db)return;if(unsubP){try{unsubP()}catch(e){}unsubP=null}
@@ -1120,7 +1131,9 @@ document.addEventListener('click',e=>{
   else if(a==='pickKid'){myKid=b.dataset.id;try{localStorage.setItem(LSK,myKid)}catch(e){}setKid(myKid);whoBtn();show('home');stars();chips()}
   else if(a==='who'){R=null;LG=null;SG=null;showWho()}
   else if(a==='tkid'){setKid(b.dataset.id);renderT()}
-  else if(a==='addKid'){const nm=$('kidIn').value.trim().slice(0,30);if(!nm)return;const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.set.kids=[...kids(),{id,name:nm}];$('kidIn').value='';if(kids().length===1&&S.kid==='main'){saveLocal();KD[id]=clone(KD.main)}setChange();if(kids().length===1)setKid(id);renderT()}
+  else if(a==='addKid'){if(addKid($('kidIn').value))$('kidIn').value='';renderT()}
+  else if(a==='newKid')newKidForm(true);
+  else if(a==='newKidX')newKidForm(false);
   else if(a==='delKid'){S.set.kids=kids().filter(k=>k.id!==b.dataset.id);setChange();checkKid();renderT()}
   else if(a==='start')openPick('cards',null);
   else if(a==='startCat')openPick('cards',b.dataset.c);
