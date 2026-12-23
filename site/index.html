@@ -183,9 +183,15 @@ input{font:16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--pan
 .fig.k b{color:var(--sun)}
 @media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tnav{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.tnav div{max-width:980px;margin:0 auto;padding:0 8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.tnav button{min-height:52px;padding:0 4px;font:500 16px Rubik,sans-serif;color:var(--soft);border-bottom:3px solid transparent}
-.tnav button[aria-current=page]{color:var(--ink);font-weight:700;border-color:var(--sun)}
+.tnav nav>div{max-width:980px;margin:0 auto;padding:0 8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tnav nav button{min-height:52px;padding:0 4px;font:500 16px Rubik,sans-serif;color:var(--soft);border-bottom:3px solid transparent}
+.tnav nav button[aria-current=page]{color:var(--ink);font-weight:700;border-color:var(--sun)}
+.tkids{max-width:980px;margin:0 auto;padding:10px 16px 6px}
+.tkids p{margin:0 0 8px;font-weight:700;font-size:16px}
+.tkids .kidsel{margin:0}
+.tkids .kidsel button{background:var(--panel);color:var(--ink);border:2px solid var(--line);font-size:17px;padding:6px 18px}
+.tkids .kidsel button[aria-pressed=true]{background:var(--sun);color:#14213d;border-color:var(--sun);font-weight:700}
+.thead{padding-bottom:14px}.tsum{padding-top:18px;padding-bottom:26px}.tsum h1{margin-top:0}
 .tbody{max-width:980px;margin:0 auto;padding:8px 16px 60px}
 section{padding:22px 0;border-bottom:1px solid var(--line)}
 section h2{font:600 21px/1.25 Rubik,sans-serif;margin:0 0 4px}
@@ -326,12 +332,14 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
 <div id="teacher" hidden>
   <div class="thead"><div class="tin">
     <div class="trow"><button class="back" data-act="toKid">← Back to the cards</button><div class="sync" id="sync"><i></i><span>Checking where progress is saved…</span></div></div>
-    <div class="kidsel" id="kidSel"></div>
+  </div></div>
+  <div class="tnav" id="tBar"><div class="tkids" id="tKids"><p id="kidLab"></p><div class="kidsel" id="kidSel"></div></div>
+  <nav id="tNav" aria-label="Parents menu"><div><button data-act="tab" data-t="progress" aria-current="page">Progress</button><button data-act="tab" data-t="words" aria-current="false">Words</button><button data-act="tab" data-t="settings" aria-current="false">Settings</button><button data-act="tab" data-t="family" aria-current="false">Family</button></div></nav></div>
+  <div class="thead tsum"><div class="tin">
     <h1 id="tTitle">Progress</h1>
     <p id="tSub"></p>
     <div class="figs" id="figs"></div>
   </div></div>
-  <nav class="tnav" id="tNav" aria-label="Parents menu"><div><button data-act="tab" data-t="progress" aria-current="page">Progress</button><button data-act="tab" data-t="words" aria-current="false">Words</button><button data-act="tab" data-t="settings" aria-current="false">Settings</button><button data-act="tab" data-t="family" aria-current="false">Family</button></div></nav>
   <div class="tbody">
     <div id="tp-progress">
     <section><h2>Needs more help</h2><p class="note">Words missed at least twice in a row, or answered wrong as often as right.</p><div id="tHelp"></div></section>
@@ -1018,7 +1026,8 @@ function renderT(){
   const ws=words(),act=active();
   const by={known:[],learning:[],help:[],new:[]};ws.forEach(w=>by[status(rec(w.id))].push(w));
   const nm=kidName(S.kid);
-  $('kidSel').innerHTML=kids().length>1?kids().map(k=>`<button aria-pressed="${k.id===S.kid}" data-act="tkid" data-id="${esc(k.id)}">${esc(k.name)}</button>`).join(''):'';
+  $('kidLab').textContent=kids().length>1?'Whose progress do you want to see?':kids().length?`Showing ${nm}'s progress`:space?'No children added yet. Add names under Family.':'This device isn\'t connected to your family. Open the private family link on it to see the children.';
+  $('kidSel').innerHTML=kids().length>1?kids().map(k=>`<button aria-pressed="${k.id===S.kid}" data-act="tkid" data-id="${esc(k.id)}" dir="auto">${esc(k.name)}</button>`).join(''):'';
   $('tTitle').textContent=`${nm||'Your child'} knows ${by.known.length} of ${ws.length} words`;
   $('kidList').innerHTML=kids().length?kids().map(k=>`<div class="kidrow"><span dir="auto">${esc(k.name)}</span><button class="btn sec" data-act="delKid" data-id="${esc(k.id)}">Remove</button></div>`).join(''):'<p class="msg">No names yet, so the app works for one child.</p>';
   const last7=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return S.log[today(d)]||{r:0,w:0,n:0}});
